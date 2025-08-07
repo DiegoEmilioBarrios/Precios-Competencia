@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Recolección de Precios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Slate -->
+    <!-- Application Structure Plan: This SPA is a standalone, single-form application designed for mobile and desktop use. Its purpose is to collect specific price data. The structure focuses on a single, clean, centered form. The primary interaction is filling out and submitting the form. A key feature is the persistence of the seller's name using local storage, which enhances the user experience by reducing repetitive input, a design choice specifically tailored to the user's request for their team of 150 salespeople. -->
+    <!-- Visualization & Content Choices: Report Info: Form input -> Goal: Collect specific data -> Viz: Simple HTML form with input fields -> Interaction: User enters data -> Justification: The form provides a clear, guided process for data entry, optimized for speed. Report Info: Seller's name persistence -> Goal: Improve user efficiency -> Viz: Input field with pre-filled value -> Interaction: Field is automatically populated -> Justification: Directly addresses the user's need to reduce repetitive typing on mobile devices. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 flex items-center justify-center min-h-screen">
+
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200 max-w-xl w-full">
+            <header class="text-center mb-6">
+                <h1 class="text-3xl font-bold text-slate-900">Formulario de Precios</h1>
+                <p class="mt-2 text-slate-600">Ingresa los datos de la competencia a continuación.</p>
+            </header>
+
+            <form id="price-form" class="space-y-4">
+                <div>
+                    <label for="seller-name" class="block text-sm font-medium text-slate-700">Nombre y Apellido del Vendedor</label>
+                    <input type="text" id="seller-name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: Juan Pérez" required>
+                </div>
+                <hr class="border-slate-200">
+                <div>
+                    <label for="product-name" class="block text-sm font-medium text-slate-700">Nombre del Producto</label>
+                    <input type="text" id="product-name" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: Notebook HP" required>
+                </div>
+                <div>
+                    <label for="brand" class="block text-sm font-medium text-slate-700">Marca</label>
+                    <input type="text" id="brand" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: HP" required>
+                </div>
+                <div>
+                    <label for="product-code" class="block text-sm font-medium text-slate-700">Código del Fabricante</label>
+                    <input type="text" id="product-code" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: PROD-12345" required>
+                </div>
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-700">Precio de Venta</label>
+                    <input type="number" id="price" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: 150.75" required>
+                </div>
+                <div>
+                    <label for="payment-method" class="block text-sm font-medium text-slate-700">Forma de Pago</label>
+                    <input type="text" id="payment-method" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: Contado, Crédito 30 días, etc." required>
+                </div>
+                <div>
+                    <label for="competitor" class="block text-sm font-medium text-slate-700">Competencia</label>
+                    <input type="text" id="competitor" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Ej: Competidor A" required>
+                </div>
+                <div>
+                    <label for="media-source" class="block text-sm font-medium text-slate-700">Medio de Publicidad</label>
+                    <select id="media-source" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                        <option>Web / Mercado Libre</option>
+                        <option>Revista</option>
+                        <option>Punto de Venta</option>
+                        <option>Publicidad en Medios</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                    Registrar Precio
+                </button>
+            </form>
+            <div id="confirmation-message" class="hidden mt-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg" role="alert">
+                <span class="block sm:inline">¡Datos enviados con éxito!</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('price-form');
+            const sellerNameInput = document.getElementById('seller-name');
+            const confirmationMessage = document.getElementById('confirmation-message');
+
+            const savedSellerName = localStorage.getItem('sellerName');
+            if (savedSellerName) {
+                sellerNameInput.value = savedSellerName;
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const formData = {
+                    seller: sellerNameInput.value,
+                    productName: document.getElementById('product-name').value,
+                    brand: document.getElementById('brand').value,
+                    productCode: document.getElementById('product-code').value,
+                    price: document.getElementById('price').value,
+                    paymentMethod: document.getElementById('payment-method').value,
+                    competitor: document.getElementById('competitor').value,
+                    mediaSource: document.getElementById('media-source').value,
+                };
+                
+                localStorage.setItem('sellerName', formData.seller);
+
+                console.log('Datos a enviar:', formData);
+
+                confirmationMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    confirmationMessage.classList.add('hidden');
+                }, 3000);
+
+                form.reset();
+                sellerNameInput.value = formData.seller;
+
+                // Para conectarlo a Google Sheets, necesitarás usar Google Apps Script
+                // y una URL de despliegue. Aquí iría el código del `fetch`
+                // para enviar los datos al script.
+                //
+                // Ejemplo de cómo se vería el fetch:
+                const url = 'https://script.google.com/macros/s/AKfycbwlj_agwRbx1MV1fcU_IRSd2-WnbPQwHm8VNkgjbKlLQIL5HslgDgGHB7zKR-WM7_eE/exec';
+                fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Respuesta del servidor:', data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
